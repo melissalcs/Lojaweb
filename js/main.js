@@ -315,3 +315,113 @@ function renderizarDestaques(){
 document.addEventListener("DOMContentLoaded", () => {
     renderizarDestaques();
 });
+
+
+/* Persistência no localStorage*/
+
+let carrinho = JSON.parse(localStorage.getItem("carrinho_store")) || [];
+let pedidosRegistrados = JSON.parse(localStorage.getItem("pedidos_store")) || [
+    {
+        id: 1001,
+        cliente: "Maria Silva",
+        email: "maria@email.com", /*testee */
+        data: "2026-11-01",
+        total: 189.90,
+        status: "Em transporte",
+        itens: "Vestido Midi Floral (1x)"
+    },
+    {
+        id: 1002,
+        cliente: "jOÃO sOUZA Silva",
+        email: "joao@email.com",  /*testee */
+        data: "2026-11-02",
+        total: 249.90,
+        status: "Aprovado",
+        itens: "Camisa Polo Cottom (2x)"
+    }
+];
+
+function salvarDadosLocal() {
+    localStorage.setItem("carrinho_store", JSON.stringify(carrinho));
+    //essa linha salva p conteúdo da variavel carrinho no armazenamento
+    //local do navegador, convertendo para texto
+    localStorage.setItem("pedidos_store", JSON.stringify(pedidosRegistrados));
+        /*
+    pedidosRegistrados contém os dados dos pedidos (Array ou objeto).
+    JSON.stringify transforma os dados (Array ou objeto) em texto.
+    localStorage.setItem salva esse texto no armazenamento do navegador.
+    pedidos_store é a chave utilizada para identificar os dados armazenados.
+    */
+    atualizarContadorCarrinho();
+}
+
+function atualizarContadorCarrinho(){
+    const countEl = document.getElementById("carrinho-qtd");
+    if (countEl) {
+        const totalItens = carrinho.reduce((acc, item) => acc + item.qtd, 0);
+        countEl.innerText=totalItens;
+    }
+    /*
+        if (couentEl), verificar se o elemento, para executar o que estiver dentro das chaves {}
+        carrinho.reduce, percorrer todos os itens para calcular o total da compra
+        acc, acumulador gurda a soma parcial das quantidades
+        item, representa cada produto do carrinho durante a passagem pelo Array
+        acc + item.qtd, somar a quantidade do item atual em ralação ao total acumulado
+        0, valor inicial do acumulador, ou seja começa com 0 itens.
+        const totalItens, receber o resultado final da soma de todos os itens colocados no carrinho
+        couentEl.innerText = totalItens, exibir o total de itens no carrinho de compras
+        */
+}
+
+/* renderizar a vitrine de produtos */
+function renderizarDestaques(){
+    const container = document.getElementById("grid-destaques");
+     if(!container) return;
+
+     const destaques= [
+        PRODUTOS[0], PRODUTOS [1],
+        PRODUTOS[20], PRODUTOS [21],
+        PRODUTOS[40], PRODUTOS [41],
+        PRODUTOS[5], PRODUTOS [25],
+     ];
+
+     container.innerHTML=montarHTMLProdutos(destaques);
+     atualizarContadorCarrinho();
+}
+function renderizarCategoria(categoria, idContainer) {
+    const container = document.getElementById(idContainer);
+    if (!container) return;
+
+    const filtrados = PRODUTOS.filter(p => p.categoria === categoria);
+    container.innerHTML = montarHTMLProdutos(filtrados);
+    atualizarContadorCarrinho();
+}
+
+function montarHTMLProdutos(lista){
+    return lista.map(p => `
+        <div class="card-produto">
+            <img src="${p.imagem}" alt="${p.nome}">
+            <div class="card-info">
+                 <h3>${p.nome}</h3>
+                    <div class="preco">R$ ${p.preco.toFixed(2)}</div>
+                    <button class="btn-primary btn-block" onclick="adicionarAoCarrinho(${p.id})">
+                    Adicionar ao Carrinho
+                    </button>
+            </div>
+        </div>
+        `).join('');
+}
+
+function adicionarAoCarrinho(idProduto) {
+    const produto = PRODUTOS.find(p => p.id === idProduto);
+    const itemNoCarrinho = carrinho.find(i => i.id === idProduto);
+
+    if (itemNoCarrinho) {
+        itemNoCarrinho.qtd += 1;
+    } else {
+        carrinho.push({id: produto.id, nome: produto.nome, preco: produto.preco, qtd: 1})
+    }
+
+    salvarDadosLocal();
+    alert(`"${produto.nome}" foi adicionado ao carrinho`);
+}
