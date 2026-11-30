@@ -292,11 +292,11 @@ function renderizarDestaques(){
     const grid = document.getElementById("grid-destaques");
  
     if (!grid) return;
-
+ 
     const destaques = [...PRODUTOS]
     .sort(() => Math.random() - 0.5)
     .slice(0,20);
-
+ 
     grid.innerHTML = destaques.map(produto => `
     <div class="produto-card">
         <img src="${produto.imagem}" alt="${produto.nome}">
@@ -311,14 +311,14 @@ function renderizarDestaques(){
             </div>
             `).join('');
 }
-
+ 
 document.addEventListener("DOMContentLoaded", () => {
     renderizarDestaques();
 });
-
-
+ 
+ 
 /* Persistência no localStorage*/
-
+ 
 let carrinho = JSON.parse(localStorage.getItem("carrinho_store")) || [];
 let pedidosRegistrados = JSON.parse(localStorage.getItem("pedidos_store")) || [
     {
@@ -340,7 +340,7 @@ let pedidosRegistrados = JSON.parse(localStorage.getItem("pedidos_store")) || [
         itens: "Camisa Polo Cottom (2x)"
     }
 ];
-
+ 
 function salvarDadosLocal() {
     localStorage.setItem("carrinho_store", JSON.stringify(carrinho));
     //essa linha salva p conteúdo da variavel carrinho no armazenamento
@@ -354,7 +354,7 @@ function salvarDadosLocal() {
     */
     atualizarContadorCarrinho();
 }
-
+ 
 function atualizarContadorCarrinho(){
     const countEl = document.getElementById("carrinho-qtd");
     if (countEl) {
@@ -372,31 +372,31 @@ function atualizarContadorCarrinho(){
         couentEl.innerText = totalItens, exibir o total de itens no carrinho de compras
         */
 }
-
+ 
 /* renderizar a vitrine de produtos */
 function renderizarDestaques(){
     const container = document.getElementById("grid-destaques");
      if(!container) return;
-
+ 
      const destaques= [
         PRODUTOS[0], PRODUTOS [1],
         PRODUTOS[20], PRODUTOS [21],
         PRODUTOS[40], PRODUTOS [41],
         PRODUTOS[5], PRODUTOS [25],
      ];
-
+ 
      container.innerHTML=montarHTMLProdutos(destaques);
      atualizarContadorCarrinho();
 }
 function renderizarCategoria(categoria, idContainer) {
     const container = document.getElementById(idContainer);
     if (!container) return;
-
+ 
     const filtrados = PRODUTOS.filter(p => p.categoria === categoria);
     container.innerHTML = montarHTMLProdutos(filtrados);
     atualizarContadorCarrinho();
 }
-
+ 
 function montarHTMLProdutos(lista){
     return lista.map(p => `
         <div class="card-produto">
@@ -411,17 +411,26 @@ function montarHTMLProdutos(lista){
         </div>
         `).join('');
 }
-
+ 
 function adicionarAoCarrinho(idProduto) {
     const produto = PRODUTOS.find(p => p.id === idProduto);
     const itemNoCarrinho = carrinho.find(i => i.id === idProduto);
-
+ 
     if (itemNoCarrinho) {
         itemNoCarrinho.qtd += 1;
     } else {
         carrinho.push({id: produto.id, nome: produto.nome, preco: produto.preco, qtd: 1})
     }
-
+ 
     salvarDadosLocal();
     alert(`"${produto.nome}" foi adicionado ao carrinho`);
+}
+ 
+function abrirModalCarrinho(){
+    renderizarItensModal();
+    document.getElementById("modal-carrinho").style.display = "flex";
+}
+ 
+function fecharModalCarrinho(){
+    document.getElementById("modal-carrinho").style.display = "none";
 }
