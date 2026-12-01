@@ -89,3 +89,5 @@ Praticar conceitos de desenvolvimento Front-End, trabalhando com estruturação 
 ## 📚 Status
 
 🚧 Em desenvolvimento
+
+Link do projeto: https://lojaweb-gray.vercel.app
